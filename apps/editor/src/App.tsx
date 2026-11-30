@@ -35,7 +35,8 @@ function App() {
     setDevice,
     preview,
     setPreview,
-    saved,
+    saveStatus,
+    saveError,
     publishOpen,
     setPublishOpen,
     aiOpen,
@@ -106,7 +107,8 @@ function App() {
         canEdit={canEdit}
         canShare={canShare}
         canPublish={canPublish}
-        saved={saved}
+        saveStatus={saveStatus}
+        saveError={saveError}
         undoCount={undoCount}
         redoCount={redoCount}
         onUndo={undo}
@@ -167,16 +169,20 @@ function App() {
           items={items}
           selectedId={selectedId}
           activeName={active?.name}
+          canEdit={canEdit}
           pageName={activePageName}
           device={device}
           preview={preview}
           zoom={zoom}
+          saveStatus={saveStatus}
+          saveError={saveError}
           onDeviceChange={setDevice}
           onPreviewToggle={() => setPreview((value) => !value)}
           onZoom={() => setZoom((value) => value === 100 ? 75 : value === 75 ? 50 : 100)}
           onExportProject={exportProject}
           onExportCode={() => setExportOpen(true)}
           onSelect={(id) => !preview && selectItem(id)}
+          onDeleteSelected={removeItem}
           onSaveNow={saveNow}
         />
 
@@ -191,7 +197,6 @@ function App() {
           onUpdateStyle={updateStyle}
           onUploadImage={(file) => void addAsset(file)}
           uploadingAsset={uploadingAsset}
-          onDelete={removeItem}
         />
       </div>
 

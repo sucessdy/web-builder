@@ -15,6 +15,7 @@ import {
   MousePointer2,
   Plus,
   Redo2,
+  Trash2,
   Search,
   Settings,
   Smartphone,
@@ -52,6 +53,7 @@ const icons = {
   check: Check,
   sparkles: Sparkles,
   code: Code,
+  trash: Trash2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;

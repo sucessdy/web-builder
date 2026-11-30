@@ -979,14 +979,6 @@ button {
   color: #7564dd;
   display: flex;
 }
-.selection-chip button {
-  margin-left: auto;
-  display: flex;
-  border: 0;
-  background: none;
-  color: #a6a8b0;
-  padding: 2px;
-}
 .inspector-section {
   padding: 14px 0 12px;
   border-bottom: 1px solid #f0f0f2;
@@ -1150,28 +1142,6 @@ button {
   margin-left: auto;
   color: #aaacb2;
 }
-.right-panel-bottom {
-  border-top: 1px solid #eeeff1;
-  padding: 10px 14px;
-}
-.delete-button {
-  height: 29px;
-  width: 100%;
-  border: 1px solid #ececef;
-  background: white;
-  border-radius: 5px;
-  color: #a17474;
-  font-size: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.delete-button:hover {
-  background: #fff7f7;
-  border-color: #f0dada;
-  color: #bd6464;
-}
 .content-body {
   display: flex;
   flex-direction: column;
@@ -1302,6 +1272,36 @@ button {
 .rendered-page {
   position: relative;
   min-height: 100%;
+}
+.selection-toolbar {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #3899e6;
+  box-shadow: 0 4px 12px #17182130;
+  transform: translateY(calc(-100% - 8px));
+}
+.selection-toolbar button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+}
+.selection-toolbar button:hover {
+  background: #287fc4;
+}
+.selection-toolbar button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
 }
 .rendered-page > [data-node-id="root"] {
   min-height: 650px;
@@ -1774,8 +1774,7 @@ button {
   color: var(--brand-color);
 }
 
-.left-panel-bottom,
-.right-panel-bottom {
+.left-panel-bottom {
   border-color: var(--editor-border);
   background: var(--panel-bg);
 }
@@ -1798,9 +1797,6 @@ button {
 .selection-chip {
   background: var(--tool-bg);
 }
-.selection-chip button {
-  color: var(--text-muted);
-}
 
 .length-control input,
 .field-label input,
@@ -1817,16 +1813,6 @@ button {
 .color-control code {
   color: var(--text-secondary);
 }
-.delete-button {
-  background: var(--tool-bg);
-  border-color: var(--editor-border);
-  color: var(--text-muted);
-}
-.delete-button:hover {
-  background: var(--editor-bg);
-  border-color: var(--editor-border);
-  color: #bd6464;
-}
 
 .content-body .select-control {
   background: var(--input-bg);
@@ -1838,6 +1824,9 @@ button {
 }
 .save-dot.is-saved {
   background: #41c99a;
+}
+.save-dot.has-error {
+  background: #de6670;
 }
 .builder-toast {
   background: var(--panel-bg);
@@ -2007,7 +1996,9 @@ button {
   border: 1px solid var(--input-border);
   border-radius: 4px;
   background: var(--input-bg);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 .length-control:focus-within {
   border-color: var(--brand-color);

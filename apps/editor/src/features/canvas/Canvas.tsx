@@ -1,6 +1,9 @@
 import {
   createElement,
   useMemo,
+  useLayoutEffect,
+  useRef,
+  useState,
   type CSSProperties,
   type MouseEvent,
 } from "react";
@@ -9,33 +12,102 @@ import type {
   PageNode,
 } from "@visual-builder/document-schema";
 import { layersToPage, type EditorLayer } from "../../lib/page-model";
+import { Icon } from "../icons/Icon";
 
 type CanvasProps = {
   items: EditorLayer[];
   selectedId: string;
   preview: boolean;
+  canEdit: boolean;
   onSelect: (id: string) => void;
+  onDelete: () => void;
 };
 
 export function Canvas({
   items,
   selectedId,
   preview,
+  canEdit,
   onSelect,
+  onDelete,
 }: CanvasProps) {
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [toolbarPosition, setToolbarPosition] = useState<{ top: number; left: number }>();
   const document = useMemo(
     () => layersToPage(items),
     [items],
   );
 
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || preview || !canEdit || !selectedId) {
+      setToolbarPosition(undefined);
+      return;
+    }
+
+    const updateToolbarPosition = () => {
+      const selectedElement = Array.from(
+        canvas.querySelectorAll<HTMLElement>("[data-node-id]"),
+      ).find((element) => element.dataset.nodeId === selectedId);
+      if (!selectedElement) {
+        setToolbarPosition(undefined);
+        return;
+      }
+
+      const canvasBounds = canvas.getBoundingClientRect();
+      const elementBounds = selectedElement.getBoundingClientRect();
+      const zoom = Number(
+        getComputedStyle(canvas.closest(".page-canvas") ?? canvas)
+          .transform.match(/matrix\(([^,]+)/)?.[1] ?? 1,
+      );
+      const scale = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+
+      setToolbarPosition({
+        top: Math.max(50, (elementBounds.top - canvasBounds.top) / scale),
+        left: Math.min(
+          Math.max(0, (elementBounds.left - canvasBounds.left) / scale),
+          Math.max(0, canvas.clientWidth - 42),
+        ),
+      });
+    };
+
+    updateToolbarPosition();
+    const observer = new ResizeObserver(updateToolbarPosition);
+    observer.observe(canvas);
+    window.addEventListener("resize", updateToolbarPosition);
+    window.addEventListener("scroll", updateToolbarPosition, true);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateToolbarPosition);
+      window.removeEventListener("scroll", updateToolbarPosition, true);
+    };
+  }, [canEdit, items, preview, selectedId]);
+
   return (
-    <div className="rendered-page">
+    <div className="rendered-page" ref={canvasRef}>
       <CanvasNode
         node={document.root}
         selectedId={selectedId}
         preview={preview}
         onSelect={onSelect}
       />
+      {!preview && canEdit && toolbarPosition && (
+        <div
+          className="selection-toolbar"
+          style={{ top: toolbarPosition.top, left: toolbarPosition.left }}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            title="Delete selected element"
+            aria-label="Delete selected element"
+            onClick={onDelete}
+          >
+            <Icon name="trash" size={17} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

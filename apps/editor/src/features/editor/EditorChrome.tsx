@@ -13,7 +13,8 @@ type HeaderProps = {
   canEdit: boolean;
   canShare: boolean;
   canPublish: boolean;
-  saved: boolean;
+  saveStatus: "saved" | "unsaved" | "saving" | "error";
+  saveError: string;
   undoCount: number;
   redoCount: number;
   onUndo: () => void;
@@ -33,7 +34,8 @@ export function EditorHeader({
   canEdit,
   canShare,
   canPublish,
-  saved,
+  saveStatus,
+  saveError,
   undoCount,
   redoCount,
   onUndo,
@@ -96,9 +98,14 @@ export function EditorHeader({
           </button>
         )}
       </div>
-      <div className="top-center">
-        <span className={`save-dot ${saved ? "is-saved" : ""}`} />
-        {saved ? "All changes saved" : "Unsaved changes"}
+      <div className="top-center" role="status" aria-live="polite">
+        <span className={`save-dot ${saveStatus === "saved" ? "is-saved" : ""} ${saveStatus === "error" ? "has-error" : ""}`} />
+        <span title={saveError || undefined}>
+          {saveStatus === "saved" && "All changes saved"}
+          {saveStatus === "unsaved" && "Unsaved changes"}
+          {saveStatus === "saving" && "Saving changes…"}
+          {saveStatus === "error" && "Save failed · see details below"}
+        </span>
       </div>
       <div className="top-actions">
         <button
@@ -159,15 +166,19 @@ type CanvasPanelProps = {
   items: EditorLayer[];
   selectedId: string;
   activeName?: string;
+  canEdit: boolean;
   device: "desktop" | "mobile";
   preview: boolean;
   zoom: number;
+  saveStatus: "saved" | "unsaved" | "saving" | "error";
+  saveError: string;
   onDeviceChange: (device: "desktop" | "mobile") => void;
   onPreviewToggle: () => void;
   onZoom: () => void;
   onExportProject: () => void;
   onExportCode: () => void;
   onSelect: (id: string) => void;
+  onDeleteSelected: () => void;
   onSaveNow: () => void;
 };
 
@@ -176,15 +187,19 @@ export function EditorCanvasPanel({
   items,
   selectedId,
   activeName,
+  canEdit,
   device,
   preview,
   zoom,
+  saveStatus,
+  saveError,
   onDeviceChange,
   onPreviewToggle,
   onZoom,
   onExportProject,
   onExportCode,
   onSelect,
+  onDeleteSelected,
   onSaveNow,
 }: CanvasPanelProps) {
   return (
@@ -260,7 +275,9 @@ export function EditorCanvasPanel({
             items={items}
             selectedId={selectedId}
             preview={preview}
+            canEdit={canEdit}
             onSelect={onSelect}
+            onDelete={onDeleteSelected}
           />
         </div>
         <div className="canvas-outside-label">
@@ -274,7 +291,12 @@ export function EditorCanvasPanel({
         <span className="flex items-center gap-1.5 text-(--text-primary)">
           <span className="online-dot" /> Live canvas
         </span>
-        <span>Last saved just now</span>
+        <span title={saveError || undefined}>
+          {saveStatus === "saved" && "Saved locally and to workspace"}
+          {saveStatus === "unsaved" && "Unsaved changes"}
+          {saveStatus === "saving" && "Saving changes…"}
+          {saveStatus === "error" && `Save failed: ${saveError}`}
+        </span>
         <button
           className="ml-auto border-0 bg-transparent text-[9px] text-(--text-secondary)"
           onClick={onSaveNow}
