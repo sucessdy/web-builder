@@ -116,7 +116,7 @@ export function layerToPageNode(layer: EditorLayer): PageNode {
         ...common,
         type: "image",
         props: {
-          src: layer.src ?? "https://placehold.co/900x420?text=Add+your+image",
+          src: layer.src ?? "/assets/hero.png",
           alt: layer.text,
           objectFit: "cover",
         },

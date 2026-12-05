@@ -6,3 +6,10 @@ dist/
 .env
 .env.*
 !.env.example
+# Locally uploaded media should stay out of source control.
+/uploads/
+/apps/api/uploads/
+/data/
+/apps/api/data/
+
+.DS_Store

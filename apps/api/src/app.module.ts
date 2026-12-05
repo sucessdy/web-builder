@@ -1,16 +1,20 @@
 import { Module } from "@nestjs/common";
 import { ServeStaticModule } from "@nestjs/serve-static";
 import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { ASSET_STORAGE } from "./assets/asset-storage.js";
+import {
+  LocalAssetStorage,
+  uploadRoot,
+} from "./assets/local-asset-storage.service.js";
 import { AiController } from "./ai.controller.js";
 import { AssetsController } from "./assets.controller.js";
 import { PagesController } from "./pages.controller.js";
 
-const uploadRoot = resolve(process.env.UPLOAD_DIR ?? "./uploads");
 mkdirSync(uploadRoot, { recursive: true });
 
 @Module({
   imports: [ServeStaticModule.forRoot({ rootPath: uploadRoot, serveRoot: "/uploads" })],
   controllers: [PagesController, AssetsController, AiController],
+  providers: [{ provide: ASSET_STORAGE, useClass: LocalAssetStorage }],
 })
 export class AppModule {}

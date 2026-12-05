@@ -1,7 +1,7 @@
 import type { PageDocument } from "@visual-builder/document-schema";
 
 const apiRoot = (
-  import.meta.env.VITE_API_URL?.trim() || "http://localhost:3000/api"
+  import.meta.env.VITE_API_URL?.trim() || "http://localhost:4001/api"
 ).replace(/\/$/, "");
 export const MAX_IMAGE_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_UPLOAD_ACCEPT =

@@ -130,6 +130,7 @@ export function useEditorLayerActions({
       text: config.defaultText,
       visible: true,
       styles: config.styles,
+      ...(type === "image" ? { src: "/assets/hero.png" } : {}),
     };
 
     commit(insertAtSelection(items, selectedId, item));

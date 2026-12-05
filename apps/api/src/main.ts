@@ -10,7 +10,7 @@ async function bootstrap() {
     allowedHeaders: ["Content-Type", "X-Workspace-Id"],
   });
   app.setGlobalPrefix("api");
-  await app.listen(Number(process.env.PORT ?? 3000));
+  await app.listen(Number(process.env.PORT ?? 4001));
 }
 
 void bootstrap();
