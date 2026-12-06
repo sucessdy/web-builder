@@ -153,12 +153,9 @@ export function useEditorController() {
     activePageId,
     canEdit,
     currentItems: items,
-    markUnsaved,
-    replaceItems,
+    commitItems: commit,
     selectPage: (pageItems) =>
       setSelected(firstMainHeading(pageItems) ?? pageItems[0]?.id ?? ""),
-    setPages,
-    setActivePageId,
     setTab,
     setNotice,
   });

@@ -1,6 +1,9 @@
-import type { PageDocument } from "@visual-builder/document-schema";
+import {
+  pageDocumentSchema,
+  type PageDocument,
+} from "@visual-builder/document-schema";
 
-const apiRoot = (
+export const apiRoot = (
   import.meta.env.VITE_API_URL?.trim() || "http://localhost:4001/api"
 ).replace(/\/$/, "");
 export const MAX_IMAGE_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024;
@@ -94,19 +97,26 @@ export async function uploadImage(file: File): Promise<string> {
   return result.url;
 }
 
-export type ChatMessage = { role: "user" | "assistant"; content: string };
+export type AiMessage = { role: "user" | "assistant"; content: string };
 
-export async function sendAiChat(messages: ChatMessage[]): Promise<string> {
-  const response = await fetch(`${apiRoot}/ai/chat`, {
+export async function applyAiPrompt(
+  messages: AiMessage[],
+  document: PageDocument,
+): Promise<PageDocument> {
+  const response = await fetch(`${apiRoot}/ai/build`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, document }),
   });
-  const result = (await response.json()) as {
-    reply?: string;
-    message?: string;
-  };
-  if (!response.ok || !result.reply)
-    throw new Error(result.message ?? `AI chat failed (${response.status}).`);
-  return result.reply;
+  const result = (await response.json().catch(() => null)) as {
+    document?: unknown;
+    message?: string | string[];
+  } | null;
+  if (!response.ok || !result?.document) {
+    const message = Array.isArray(result?.message)
+      ? result.message.join(" ")
+      : result?.message;
+    throw new Error(message ?? `AI edit failed (${response.status}).`);
+  }
+  return pageDocumentSchema.parse(result.document);
 }

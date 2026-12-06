@@ -2,9 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { uploadRoot } from "../config/api-paths.js";
 import type { AssetStorage, ImageUpload, StoredAsset } from "./asset-storage.js";
-
-export const uploadRoot = resolve(process.env.UPLOAD_DIR ?? "./uploads");
 
 const extensionByMimeType: Record<string, string> = {
   "image/jpeg": ".jpg",

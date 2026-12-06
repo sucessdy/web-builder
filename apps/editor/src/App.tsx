@@ -43,12 +43,8 @@ function App() {
     setAiOpen,
     aiPrompt,
     setAiPrompt,
-    generating,
-    chatMessages,
-    chatInput,
-    setChatInput,
-    chatSending,
-    sendChatMessage,
+    aiWorking,
+    aiHistory,
     notice,
     setNotice,
     dismissNotice,
@@ -71,7 +67,7 @@ function App() {
     filteredItems,
     toggleVisibility,
     loadDemoSite,
-    generateFromPrompt,
+    applyPrompt,
     update,
     updateStyle,
     undo,
@@ -203,10 +199,8 @@ function App() {
       <EditorDialogs
         aiOpen={aiOpen}
         aiPrompt={aiPrompt}
-        generating={generating}
-        chatMessages={chatMessages}
-        chatInput={chatInput}
-        chatSending={chatSending}
+        aiWorking={aiWorking}
+        aiHistory={aiHistory}
         notice={notice}
         exportOpen={exportOpen}
         exportTarget={exportTarget}
@@ -218,9 +212,7 @@ function App() {
         publishOpen={publishOpen}
         onAiClose={() => setAiOpen(false)}
         onAiPromptChange={setAiPrompt}
-        onGenerate={() => void generateFromPrompt()}
-        onChatInputChange={setChatInput}
-        onChatSend={() => void sendChatMessage()}
+        onApplyPrompt={() => void applyPrompt()}
         onExportClose={() => setExportOpen(false)}
         onExportTargetChange={setExportTarget}
         onExport={exportCode}

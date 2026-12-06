@@ -1,18 +1,13 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
-import { generatePageFromPrompt } from "../../lib/ai-generator";
-import { sendAiChat, type ChatMessage } from "../../lib/api-client";
-import type { EditorLayer } from "../../lib/page-model";
-import type { EditorPage } from "./useEditorSave";
+import { useEffect, useState } from "react";
+import { applyAiPrompt, type AiMessage } from "../../lib/api-client";
+import { layersToPage, pageToLayers, type EditorLayer } from "../../lib/page-model";
 
 type UseEditorAiOptions = {
   activePageId: string;
   canEdit: boolean;
   currentItems: EditorLayer[];
-  markUnsaved: () => void;
-  replaceItems: (items: EditorLayer[]) => void;
+  commitItems: (items: EditorLayer[]) => void;
   selectPage: (items: EditorLayer[]) => void;
-  setPages: Dispatch<SetStateAction<EditorPage[]>>;
-  setActivePageId: (id: string) => void;
   setTab: (tab: "layers" | "blocks") => void;
   setNotice: (message: string) => void;
 };
@@ -21,79 +16,64 @@ export function useEditorAi({
   activePageId,
   canEdit,
   currentItems,
-  markUnsaved,
-  replaceItems,
+  commitItems,
   selectPage,
-  setPages,
-  setActivePageId,
   setTab,
   setNotice,
 }: UseEditorAiOptions) {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [chatInput, setChatInput] = useState("");
-  const [chatSending, setChatSending] = useState(false);
-  const [generating, setGenerating] = useState(false);
+  const [aiHistory, setAiHistory] = useState<AiMessage[]>([]);
+  const [aiWorking, setAiWorking] = useState(false);
 
-  const generateFromPrompt = async () => {
+  useEffect(() => {
+    setAiHistory([]);
+  }, [activePageId]);
+
+  const applyPrompt = async () => {
     const prompt = aiPrompt.trim();
-    if (!canEdit || !prompt) return;
+    if (!canEdit || !prompt || aiWorking) return;
 
-    setGenerating(true);
+    const nextMessages = [
+      ...aiHistory,
+      { role: "user" as const, content: prompt },
+    ].slice(-10);
+
+    setAiHistory(nextMessages);
+    setAiWorking(true);
     setNotice("");
+
     try {
-      const result = await generatePageFromPrompt(prompt);
-      const page: EditorPage = {
-        id: `page-${crypto.randomUUID()}`,
-        name: prompt.replace(/[.!?].*$/, "").slice(0, 45) || "Generated page",
-        items: result.items,
-      };
-      setPages((pages) => [
-        ...pages.map((item) =>
-          item.id === activePageId ? { ...item, items: currentItems } : item,
-        ),
-        page,
-      ]);
-      setActivePageId(page.id);
-      replaceItems(result.items);
-      selectPage(result.items);
-      markUnsaved();
-      setTab("layers");
-      setAiOpen(false);
-      setNotice("AI generated a new page from your brief.");
-    } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "Could not generate the page.",
+      const updatedDocument = await applyAiPrompt(
+        nextMessages,
+        layersToPage(currentItems),
       );
-    } finally {
-      setGenerating(false);
-    }
-  };
+      const updatedItems = pageToLayers(updatedDocument);
 
-  const sendChatMessage = async () => {
-    const content = chatInput.trim();
-    if (!canEdit || !content || chatSending) return;
-
-    const nextMessages = [...chatMessages, { role: "user" as const, content }];
-    setChatMessages(nextMessages);
-    setChatInput("");
-    setChatSending(true);
-    setNotice("");
-    try {
-      const reply = await sendAiChat(nextMessages);
-      setChatMessages((messages) => [
-        ...messages,
-        { role: "assistant", content: reply },
-      ]);
+      // One engine commit makes a full build or a small edit undoable as one action.
+      commitItems(updatedItems);
+      selectPage(updatedItems);
+      setTab("layers");
+      setAiHistory((messages) =>
+        [
+          ...messages,
+          {
+            role: "assistant" as const,
+            content: "Done — I updated the canvas. You can ask for another change or use Undo.",
+          },
+        ].slice(-10),
+      );
+      setAiPrompt("");
+      setAiOpen(false);
+      setNotice("Builder AI updated the canvas. Use Undo to reverse the change.");
     } catch (error) {
       setNotice(
         error instanceof Error
           ? error.message
-          : "Could not reach the AI assistant.",
+          : "Could not apply the AI change.",
       );
     } finally {
-      setChatSending(false);
+      setAiWorking(false);
     }
   };
 
@@ -102,12 +82,8 @@ export function useEditorAi({
     setAiOpen,
     aiPrompt,
     setAiPrompt,
-    chatMessages,
-    chatInput,
-    setChatInput,
-    chatSending,
-    generating,
-    generateFromPrompt,
-    sendChatMessage,
+    aiWorking,
+    aiHistory,
+    applyPrompt,
   };
 }

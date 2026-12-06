@@ -1,15 +1,13 @@
 import type { WorkspaceMember } from "../auth/context/auth-context";
-import type { ChatMessage } from "../../lib/api-client";
+import type { AiMessage } from "../../lib/api-client";
 import type { ExportTarget } from "../../lib/code-export";
 import { Icon } from "../icons/Icon";
 
 type EditorDialogsProps = {
   aiOpen: boolean;
   aiPrompt: string;
-  generating: boolean;
-  chatMessages: ChatMessage[];
-  chatInput: string;
-  chatSending: boolean;
+  aiWorking: boolean;
+  aiHistory: AiMessage[];
   notice: string;
   exportOpen: boolean;
   exportTarget: ExportTarget;
@@ -21,9 +19,7 @@ type EditorDialogsProps = {
   publishOpen: boolean;
   onAiClose: () => void;
   onAiPromptChange: (prompt: string) => void;
-  onGenerate: () => void;
-  onChatInputChange: (value: string) => void;
-  onChatSend: () => void;
+  onApplyPrompt: () => void;
   onExportClose: () => void;
   onExportTargetChange: (target: ExportTarget) => void;
   onExport: () => void;
@@ -38,10 +34,8 @@ type EditorDialogsProps = {
 export function EditorDialogs({
   aiOpen,
   aiPrompt,
-  generating,
-  chatMessages,
-  chatInput,
-  chatSending,
+  aiWorking,
+  aiHistory,
   notice,
   exportOpen,
   exportTarget,
@@ -53,9 +47,7 @@ export function EditorDialogs({
   publishOpen,
   onAiClose,
   onAiPromptChange,
-  onGenerate,
-  onChatInputChange,
-  onChatSend,
+  onApplyPrompt,
   onExportClose,
   onExportTargetChange,
   onExport,
@@ -71,7 +63,7 @@ export function EditorDialogs({
       {aiOpen && (
         <div
           className="modal-backdrop animate-fade-in"
-          onClick={() => !generating && onAiClose()}
+          onClick={() => !aiWorking && onAiClose()}
         >
           <section
             className="builder-modal ai-builder-modal motion-safe:animate-slide-in"
@@ -83,7 +75,7 @@ export function EditorDialogs({
             <button
               className="modal-close"
               aria-label="Close AI builder"
-              disabled={generating}
+              disabled={aiWorking}
               onClick={onAiClose}
             >
               <Icon name="close" size={17} />
@@ -93,20 +85,22 @@ export function EditorDialogs({
             </div>
             <h2 id="ai-builder-title">What should we build?</h2>
             <p>
-              Generate a page or ask the design assistant for help. You can edit
-              every layer after the first draft.
+              Describe a complete website or a change to the current design.
+              Builder AI will build or update the canvas for you.
             </p>
             <label className="field-label ai-prompt-label">
-              Website brief
+              What should Builder AI do?
               <textarea
                 autoFocus
-                rows={5}
-                placeholder="A warm, modern website for a neighborhood coffee shop…"
+                rows={4}
+                maxLength={4_000}
+                disabled={aiWorking}
+                placeholder="Build a modern website for a neighborhood coffee shop with a hero, menu highlights, reviews, and contact section."
                 value={aiPrompt}
                 onChange={(event) => onAiPromptChange(event.target.value)}
                 onKeyDown={(event) => {
                   if ((event.metaKey || event.ctrlKey) && event.key === "Enter")
-                    onGenerate();
+                    onApplyPrompt();
                 }}
               />
             </label>
@@ -115,43 +109,25 @@ export function EditorDialogs({
               AI_API_KEY, and AI_MODEL in apps/api/.env to enable model
               responses.
             </div>
-            <div className="ai-chat-log" aria-live="polite">
-              {chatMessages.length === 0 && (
-                <p className="ai-chat-empty">
-                  Ask about layout, copy, colors, or how to improve this page.
+            <div className="ai-history-log" aria-live="polite">
+              {aiHistory.length === 0 && (
+                <p className="ai-history-empty">
+                  One prompt can build a full page. Follow up with requests like
+                  “make the hero darker” or “add a pricing section.”
                 </p>
               )}
-              {chatMessages.map((message, index) => (
+              {aiHistory.slice(-6).map((message, index) => (
                 <div
-                  className={`ai-chat-message ${message.role}`}
-                  key={`${message.role}-${index}`}
+                  className={`ai-history-message ${message.role}`}
+                  key={`${message.role}-${aiHistory.length - 6 + index}`}
                 >
-                  <b>{message.role === "user" ? "You" : "Design assistant"}</b>
+                  <b>{message.role === "user" ? "You" : "Builder AI"}</b>
                   <span>{message.content}</span>
                 </div>
               ))}
-              {chatSending && (
-                <div className="ai-chat-empty">Assistant is thinking…</div>
+              {aiWorking && (
+                <div className="ai-history-empty">Building your design on the canvas…</div>
               )}
-            </div>
-            <div className="ai-chat-compose">
-              <textarea
-                rows={2}
-                placeholder="Ask the design assistant…"
-                value={chatInput}
-                onChange={(event) => onChatInputChange(event.target.value)}
-                onKeyDown={(event) => {
-                  if ((event.metaKey || event.ctrlKey) && event.key === "Enter")
-                    onChatSend();
-                }}
-              />
-              <button
-                className="modal-primary"
-                disabled={!chatInput.trim() || chatSending}
-                onClick={onChatSend}
-              >
-                {chatSending ? "Sending…" : "Send"}
-              </button>
             </div>
             {notice && (
               <p className="ai-error" role="status">
@@ -159,12 +135,12 @@ export function EditorDialogs({
               </p>
             )}
             <button
-              className="modal-primary ai-generate-button"
-              disabled={!aiPrompt.trim() || generating}
-              onClick={onGenerate}
+              className="modal-primary ai-primary-button"
+              disabled={!aiPrompt.trim() || aiWorking}
+              onClick={onApplyPrompt}
             >
               <Icon name="sparkles" size={15} />
-              {generating ? "Building your first draft…" : "Generate website"}
+              {aiWorking ? "Building…" : "Build / update canvas"}
             </button>
           </section>
         </div>

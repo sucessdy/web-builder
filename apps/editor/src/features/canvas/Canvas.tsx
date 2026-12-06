@@ -66,7 +66,7 @@ export function Canvas({
         top: Math.max(50, (elementBounds.top - canvasBounds.top) / scale),
         left: Math.min(
           Math.max(0, (elementBounds.left - canvasBounds.left) / scale),
-          Math.max(0, canvas.clientWidth - 42),
+          Math.max(0, canvas.clientWidth - 88),
         ),
       });
     };
@@ -104,7 +104,8 @@ export function Canvas({
             aria-label="Delete selected element"
             onClick={onDelete}
           >
-            <Icon name="trash" size={17} />
+            <Icon name="trash" size={16} />
+            <span>Delete</span>
           </button>
         </div>
       )}

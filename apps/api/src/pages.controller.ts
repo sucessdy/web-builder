@@ -1,9 +1,9 @@
 import { Body, Controller, Delete, Get, Headers, NotFoundException, Param, Put } from "@nestjs/common";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { dataRoot } from "./config/api-paths.js";
 
 type PageRecord = { workspaceId: string; id: string; name: string; document: unknown; updatedAt: string };
-const dataRoot = resolve(process.env.DATA_DIR ?? "./data");
 const pagesFile = resolve(dataRoot, "pages.json");
 
 async function readPages(): Promise<PageRecord[]> {
